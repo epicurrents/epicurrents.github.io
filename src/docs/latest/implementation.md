@@ -295,6 +295,23 @@ Behaviour once it is set:
 
 Leaving the setting empty (its default) keeps everything on the device and makes no network requests.
 
+### User montages backend
+
+The montages a user makes in the montage editor are kept in the browser's local storage, and saving one is something the user asks for, so it is stored there whether or not the settings cookie is on. Setting `app.userMontagesBackend`, through the setup object's `userMontagesBackend`, also keeps them on the user's account:
+
+```ts
+await createEpicurrentsApp({
+    assetPath: '/viewer',
+    userMontagesBackend: '/api/v1/user/preferences?scope=viewer-montages',
+})
+```
+
+The montages are one versioned document rather than a settings map. The address must answer `GET` with `{ "revision": string, "settings": document }` and accept `PUT` of `{ "revision": string, "settings": document }`, where `revision` is the one last read; a write made at a revision that is no longer current must be refused with 409. The same credentials and CSRF header as the settings backend are sent.
+
+- **At startup** the browser copy and the account copy are merged: each montage is taken from the copy that changed it last, and a deleted montage leaves a tombstone so it does not come back from the other copy. The merge is written back if the account lacked anything.
+- **On a refused write**, which means another tab or machine saved first, the account copy is read again, merged and written again.
+- **Failures are quiet**, as for the settings backend, and nothing is written before the account has been read. A document of a newer format, written by a newer viewer, is never overwritten.
+
 ## Standalone viewer
 
 An edition build writes, under `dist/<edition>/`, the embeddable library (`epicurrents-lib.*`, for mounting into a host page) together with an `index.html` that makes the same directory servable as a standalone viewer. The workers are inlined into the library, so the directory is everything the viewer needs and can be served from any static web server; serve it with the headers below to enable shared memory. See [Building the application](docs/building-the-application).

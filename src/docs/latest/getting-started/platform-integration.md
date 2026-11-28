@@ -136,6 +136,8 @@ The viewer shows its analysis tools and report in a detachable window: a Picture
 
 A button in the window's corner moves it between the page and Picture-in-Picture, and a window opens the way it was last shown, remembered by its `name`. A Picture-in-Picture window's corner button covers the top right of the content, whose width the window publishes as `--epicurrents-window-actions-width` for anything the content places there. With `inline` the content is shown in place while the window is closed and moves into the window and back without being remounted, so its state survives the move. Picture-in-Picture needs a user activation, so set `open` from a click; a window opened otherwise falls back to the in-page one. The window copies the page's stylesheets into Picture-in-Picture, but content that listens for events on `window` must listen on its own element's `ownerDocument.defaultView`, since events in the Picture-in-Picture window never reach the page's.
 
+`before-close` takes a function the window asks when the user closes it; returning false keeps it open, for content that asks about unsaved changes first, and a Picture-in-Picture window is moved into the page instead, since it closes regardless. A window another one replaces closes without asking. Treat `close` as final either way, and mark the window closed on it rather than waiting for the content to report back.
+
 ## Using the `ViewerPlugin` interface
 
 For deeper integration, the platform's `ViewerView.vue` exposes a `ViewerPlugin` hook that is called at key points in the viewer lifecycle. This is preferred over raw event subscriptions when you need to run setup logic after the viewer has fully initialised.

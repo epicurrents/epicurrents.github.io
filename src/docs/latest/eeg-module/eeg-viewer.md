@@ -13,7 +13,8 @@ The first three icons on the bar belong to the dataset navigator:
 - `[[icon:angle-down]]` Selects the item that is below the currently open item in the dataset navigation. This control is disabled when the open item is the last in the dataset.
 
 The controls toolbar above the signals apply general settings on the recording level or to preconfigured channel types. Controls include:
-- **Montage**: A list of preconfigured montages to display the signals in, with `Raw signals` at the bottom of the list for the source channels without a montage. The keys `1` to `4` switch to the first four montages.
+- **Montage**: A menu of the montages to display the signals in. The top of the menu lists the core montages of each setup and the montages you have pinned; *More montages* holds the other montages the viewer and the deployment offer, and *Your montages* every montage you have made. `Raw signals` shows the source channels without a montage. The [montage editor](#montage-editor) is opened from *Montages* in the *Edit* menu, which is shown while an EEG recording is open: *New montage…* starts a new montage and *Edit montages…* opens the montage shown, when it is one of yours, or the list of them. The keys `1` to `4` switch to the first four montages, and `Shift+1` to `Shift+9` to your pinned montages in the order you pinned them; the menu shows each pinned montage's key.
+- `[[icon:arrow-right-arrow-left]]` next to the montage menu switches back to the montage shown before the current one, so two montages can be compared by switching back and forth. The `0` key does the same. It is disabled until you have switched montage on the recording.
 - **Sensitivity**: Signal sensitivity in uV/cm units; larger values will attenuate signal amplitudes and smaller values will increase them. `Alt+↑` steps to the next smaller value and `Alt+↓` to the next larger one.
 - **Timebase**: Controls the amount of time displayed on the screen. The dynamic 3cm/second is recommended for general EEG viewing, but a list of static number of seconds per screen is also provided.
 - **Filters**: Settings for high-pass, low-pass and band-reject filters can be chosen from a predefined list of options. The `Low` option applies to the lower (highpass) filter, the `High` to the higher (lowpass) filter, and `Notch` to the band-reject filter. With the `eeg.notchDefaultFrequency` setting at its default of 50 Hz, `Notch` is an on/off toggle for that frequency, which the `N` key also toggles; with the setting unset, it is a dropdown with off, 50 Hz and 60 Hz. A frequency outside the list — one the deployment configured as a default, for example — is shown as `Custom` at its place in the list and can be reselected there. See [Default filters](docs/eeg-module#default-filters) for configuring the defaults.
@@ -24,6 +25,39 @@ On the right end of the controls bar is a set of tool buttons:
 - The `[[icon:message-middle]]` opens the **annotation display** on the right end of the viewer. Optionally, the `A` key can be used to toggle the drawer when no selection is active.
 - The `[[icon:layer-group]]` opens the **channel groups** sidebar, which lists the groups of the active montage — the temporal and parasagittal chains of a double banana, the shafts of a stereo-EEG recording — with a switch for each. The two sides of a homologous chain share a row, with a switch for each side. *Show all groups* undoes every change. The button is disabled for a montage that is not built from [channel groups](docs/eeg-module#channel-groups-and-side-order).
 - The `[[icon:file-lines]]` opens the **report window**. The `R` key toggles it as well.
+
+### Montage editor
+
+The montage editor makes montages of your own. It opens in a window over the viewer, which can be moved, resized, or detached into a window of its own, and the recording behind it shows the montage as you build it.
+
+A new montage starts from one of three kinds:
+
+- **Grouped**: chains of derivations on each side, all of the left side and then all of the right, like the longitudinal bipolar montage.
+- **Alternating**: the derivations of homologous electrodes in turn, left and right.
+- **Transverse**: rows of derivations crossing the head from one side to the other.
+
+The kind can be changed later without losing anything, since it only decides how the two sides are shown and how new chains are made. A montage can also start as a copy of an existing one, or be built from an existing montage by choosing which of its groups to show and in which order.
+
+Derivations are made on the head model. With *New derivations are referenced to* set to bipolar, click the active electrode and then its reference; the chain goes on from the last electrode clicked. With any other reference, one click adds the electrode's derivation. In a grouped or alternating montage a chain comes with its contralateral chain, which is always the mirror image of the lateral one: it is shown as a single row and follows every derivation added, moved, re-referenced or removed in the lateral chain. Polygraphic signals, the respiration, EOG, EKG, EMG and photic channels the setup's own montages show, are added from *Add polygraphic signals*: *Add a new polygraphic group* adds a group for them, and a signal chosen from the menu goes into the polygraphic group selected in the list, so they can be split between groups placed anywhere among the chains. A recording without some of them shows the montage without them. Chains, and the derivations in them, are reordered and removed from the list beside the head; removing the lateral chain removes its contralateral chain with it. The montage shows the chains in the order they are listed, so a chain moved between the two sides of a pair is shown between them; in an alternating montage the two sides are interleaved where the lateral chain is listed.
+
+A derivation's reference is one of four kinds, chosen for each derivation or for all of them at once. Choosing one for all of them asks first when some derivations are bipolar, since their reference electrodes would be lost:
+
+| Reference | What it is |
+|---|---|
+| Recording reference | The signal as it was recorded, against the recording's own reference. |
+| Bipolar | Another electrode. |
+| Common average | The average of the montage's averaged electrodes. Electrodes are put in it or left out by clicking them with *Clicking an electrode* set to change the average, and *Leave out Fp1 and Fp2* does that for the frontopolar electrodes, which often carry eye movement. *Leave active signal out of the average* removes each derivation's active electrode from its own average. |
+| Average of its neighbours | An individual average over the nearest electrodes, such as a Laplacian, with equal weights or weighted by inverse distance as in Hjorth's source derivation. The neighbours of the selected derivation can be changed on the head. |
+
+Leaving an electrode out of the common average without its homologous electrode on the other side makes the average lean to that side, which every derivation referenced to it then shows as a slight asymmetry. The editor points this out and offers to leave the other electrode out too, but does not require it.
+
+With *Show changes as they are made* off, *Apply* shows the montage on the recording. *Save* keeps the montage and shows it; *Save as new* keeps a copy. Closing the editor with changes that are not saved asks whether to save them, discard them — the montage shown before the editor comes back — or use the montage for this session only, which keeps it on the open recording until the page is closed without storing it.
+
+An electrode that is bad in one recording can be left out of the common average without changing the montage: right-click [`[[icon:mouse]]`] the electrode's signal and choose *Leave … out of the average reference*. The menu offers to leave out the homologous electrode as well, for the reason above, and *Put … back in the average reference* undoes it. The change lasts as long as the recording is open.
+
+Montages are saved in your browser, and also to your account when the viewer runs on a platform that keeps them. *Edit montages…* lists them, to edit, pin to the top of the montage menu, or delete. Your montages can also be chosen as the default montage in the settings.
+
+> **Planned:** typing a weight for each electrode of an average, moving derivations by dragging, and editing MEG and stereo-EEG montages. See the interface roadmap.
 
 ### Channel labels
 

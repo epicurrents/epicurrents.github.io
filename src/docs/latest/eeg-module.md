@@ -214,6 +214,39 @@ The base is looked up among the templates of the same setup that the recording h
 
 > **Note:** a montage is not rebuilt while `precacheMontages` is on, because its precached output is laid out for the channels it was set up with. The side order and the hidden groups are then left as they were.
 
+## References
+
+A derivation's `reference` is either a list of electrodes or an object saying what the reference is meant to be.
+
+| Reference | Meaning |
+|---|---|
+| `[]` | The recording reference: the signal as it was recorded. |
+| `["f7"]` | A bipolar derivation against another electrode. |
+| `["f3", "p3", ["t7", 2]]` | The mean of the listed electrodes. An electrode given as `[name, weight]` weighs that much in the mean. |
+| `{ "type": "average" }` | The montage's common average. `exclude` lists electrodes to leave out of this derivation's average, and `excludeActive: true` leaves out the derivation's own active electrode. |
+| `{ "type": "local", "electrodes": [...] }` | An individual average over the listed neighbours, such as a Laplacian, in the same list form as above. |
+
+The common average is computed over the template's `averageReference.electrodes`, with their `weights` where given, or by default over the active electrodes of the derivations referenced to it. The bundled average montage lists the nineteen 10-20 electrodes there, so its subtemporal derivations are referenced to them without being part of the average:
+
+```json
+"averageReference": { "electrodes": ["fp1", "f3", "c3", "p3", "f7", "t7", "p7", "o1", "fp2", "f4", "c4", "p4", "f8", "t8", "p8", "o2", "fz", "cz", "pz"] },
+"groups": [
+    { "name": "hemisphere", "laterality": "s", "channels": [
+        { "name": "fp1-avg", "label": "Fp1-AVG", "active": "fp1", "reference": { "type": "average" }, "modality": "eeg", "laterality": "s", "unit": "uV" }
+    ] }
+]
+```
+
+A reference is the weighted mean of its electrodes: the weighted sum divided by the sum of the weights, so weights only set the shares of the electrodes, and a single reference electrode is taken as it is whatever its weight. Weights must be positive. An electrode the recording lacks is left out of the mean.
+
+`BiosignalMontage.averageElectrodes` lists the electrodes of a montage's common average, and `setAverageExclusions(electrodes)` leaves electrodes out of it for as long as the recording is open, without changing the template, which is how a bad electrode in one recording is handled. An empty list puts every electrode back.
+
+## User montages
+
+Montages a user makes in the [montage editor](docs/eeg-module/eeg-viewer#montage-editor) are given to a recording with `EegRecording.setUserMontages`, which takes the whole list each time: a montage that is not in it any more is removed, a changed one is rebuilt in place, and one for a setup the recording does not have is left out. Each template is checked with core's `validateMontageTemplate` before it is used, since it comes from the user's storage, and is rebuilt from the fields a template has; what was wrong is returned by montage name. A user montage is named `user:<id>` (`EegRecording.USER_MONTAGE_PREFIX`), so it never takes the place of a built-in montage. `setDraftMontage` shows a montage being edited as the montage `EegRecording.DRAFT_MONTAGE`, and the draft takes each new template in place, without a new worker.
+
+The interface keeps the montages in the browser, and on the account as well when the host sets [`app.userMontagesBackend`](docs/implementation#user-montages-backend).
+
 ## Group heights and per-channel display
 
 A flat montage template lays its channels out in groups through `layout`, the number of channels in each group; a template written as [channel groups](#channel-groups-and-side-order) gives a group's height as its `height`. Two further options let a montage that mixes signal types draw each type the way it is read.
