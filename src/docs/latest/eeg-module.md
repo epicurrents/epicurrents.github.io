@@ -50,6 +50,7 @@ This setting decides which way a trace is drawn and nothing else; the sample val
 #### Montage, navigator and trend options
 
 - **Default montage** — the montage a new recording opens in (`eeg.defaultMontage`, *As recorded* by default). See [built-in setups and montages](#built-in-setups-and-montages).
+- **Side order** — whether montages show the left side of the head first (the ACNS standard, default) or the right side first, `eeg.montageSideOrder` with the value `left` or `right`. It applies to every montage built from [channel groups](#channel-groups-and-side-order), the built-in montages included, and a change rebuilds the montages of every open recording.
 - **Display time elapsed from the recording start** — the navigator's time format (on by default).
 - **Open the trend strip when a recording is opened** (`eeg.trends.showStrip`, off by default) and the default trend type (`eeg.trends.defaultType`, aEEG by default). Only the selected trend is computed, so the default type also decides what a recording spends time calculating.
 
@@ -145,9 +146,77 @@ await createEpicurrentsApp({
 
 Injected montages are added to a recording before its channel layout is applied and before `eeg.defaultMontage` is resolved, so they behave like the built-in ones: they are laid out with the user's spacing settings, and one of them can be the deployment's default montage. (Cascade montages are the exception — they are added after the layout pass on purpose, because a cascade stacks N rows of a single channel and computes its own equidistant offsets that a group layout would overwrite.)
 
+## Channel groups and side order
+
+A montage template can be written as named groups of channel derivations rather than as one list of channels. The montage's channel order and layout are then derived from the groups, in the side order the reader has chosen, and the reader can show and hide groups while reading. The built-in montages are written this way; a template with a `channels` list and a numeric `layout` is also accepted.
+
+```json
+{
+    "name": "lon",
+    "label": "Longitudinal",
+    "description": ["Longitudinal bipolar (double banana) montage"],
+    "electrodes": ["fp1", "f7", "t7", "fp2", "f8", "t8", "fz", "cz"],
+    "groups": [
+        { "name": "temporal", "label": "Temporal chain", "laterality": "s", "channels": [
+            { "name": "fp1-f7", "label": "Fp1-F7", "active": "fp1", "reference": ["f7"], "modality": "eeg", "laterality": "s", "unit": "uV" },
+            { "name": "f7-t7", "label": "F7-T7", "active": "f7", "reference": ["t7"], "modality": "eeg", "laterality": "s", "unit": "uV" }
+        ] },
+        { "name": "temporal", "label": "Temporal chain", "laterality": "d", "channels": [
+            { "name": "fp2-f8", "label": "Fp2-F8", "active": "fp2", "reference": ["f8"], "modality": "eeg", "laterality": "d", "unit": "uV" },
+            { "name": "f8-t8", "label": "F8-T8", "active": "f8", "reference": ["t8"], "modality": "eeg", "laterality": "d", "unit": "uV" }
+        ] },
+        { "name": "midline", "label": "Midline chain", "laterality": "z", "channels": [
+            { "name": "fz-cz", "label": "Fz-Cz", "active": "fz", "reference": ["cz"], "modality": "eeg", "laterality": "z", "unit": "uV" }
+        ] }
+    ],
+    "layout": ["temporal", "midline"],
+    "reference": { "common": false, "description": "longitudinal adjacent", "label": "", "type": "measured electrode", "unit": "uV" }
+}
+```
+
+| Group property | Type | Description |
+|---|---|---|
+| `name` | `string` | Name of the group. A left (`s`) and a right (`d`) group sharing a name are a homologous pair; any other name is unique within the template. |
+| `laterality` | `'s' \| 'd' \| 'z' \| ''` | Side of the head: left, right, midline, or none (a polygraphic group, an sEEG shaft). |
+| `channels` | `array` | The derivations of the group, written in the order they are shown when the left side comes first. |
+| `label` | `string` | Label of the group in the list of groups; the name if omitted. |
+| `height` | `number` | Relative height of each channel of the group, as `groupHeights` in a flat template. |
+| `crossing` | `true` | The group is one chain crossing the midline, such as a transverse row, written from left to right. Requires `laterality: 'z'`. |
+
+**Pairs.** Channel *i* of one side of a pair is the contralateral channel of channel *i* of the other, so the two sides list their channels in the same order and in the same number. A pair whose sides differ in length is shown, but not paired.
+
+**Layout.** `layout` lists the groups in display order. A name places a group, or both sides of a pair in the active side order. An entry object places one side of a pair on its own, which is how a midline group is put between the two sides:
+
+```json
+"layout": [
+    { "name": "hemisphere", "primary": true },
+    "midline",
+    { "name": "hemisphere", "secondary": true }
+]
+```
+
+`primary` places the side that comes first in the reader's side order and `secondary` the side that comes second, so this layout reads left, midline, right in left-first order and right, midline, left in right-first order. `laterality: 's'` or `'d'` places that side whatever the order. A template with no layout shows its groups in declaration order, and a group the layout leaves out is appended with a warning. A group whose channels are all of the `meta` modality, such as the annotation channel, is never drawn and needs no place in the layout.
+
+**Alternating pairs.** `"homologous": "alternate"` on the template interleaves the channels of the two sides of a pair into one group — Fp1, Fp2, F3, F4 — instead of showing one side after the other. The bundled 10-10 montage is written this way.
+
+**Crossing chains.** In right-first order a crossing group is shown from right to left: its derivations in reverse order, each with its active and reference electrode swapped, so that F7-Fp1, Fp1-Fp2, Fp2-F8 becomes F8-Fp2, Fp2-Fp1, Fp1-F7. The swap inverts the polarity of each trace, as the convention intends. Each derivation of a crossing group has one reference electrode and a name and a label of the form `A-B`; a group that does not is shown as written.
+
+**Base montages.** A recording with many channels declares its groups once, in a base template, and builds montages by selecting groups of it. A template naming a `base` has no groups of its own, and its layout is the selection: only the groups it places are shown.
+
+```json
+{ "name": "frontal", "label": "Frontal", "base": "gradiometer-areas",
+  "layout": [{ "name": "frontal", "primary": true }, "frontal-midline", { "name": "frontal", "secondary": true }] }
+```
+
+The base is looked up among the templates of the same setup that the recording has been given before, then among the setup's built-in montages, so an injected montage can name one of those or one listed before it in `extraMontages`. A base may not name a base of its own. The MEG module builds its regional montages this way from one base listing every gradiometer by area and side, and registers the base without showing it as a montage.
+
+**Showing and hiding groups.** A montage built from groups lists them in `BiosignalMontage.groups`, each with its name, side, label and whether it is shown. `setGroupEnabled(name, enabled, laterality?)` shows or hides a group, or one side of a pair, and `resetGroups()` shows every group again; both rebuild the montage's channels and leave its filters and sensitivity as they were. Only a group the montage's layout places can be shown. The choice lasts as long as the recording is open. The EEG viewer offers this as the *channel groups* sidebar, and the EEG runtime module accepts the same change as the properties `montage-group` (`{ name, enabled, laterality? }`) and `reset-montage-groups` (`true`).
+
+> **Note:** a montage is not rebuilt while `precacheMontages` is on, because its precached output is laid out for the channels it was set up with. The side order and the hidden groups are then left as they were.
+
 ## Group heights and per-channel display
 
-A montage template lays its channels out in groups through `layout`, the number of channels in each group. Two further options let a montage that mixes signal types draw each type the way it is read.
+A flat montage template lays its channels out in groups through `layout`, the number of channels in each group; a template written as [channel groups](#channel-groups-and-side-order) gives a group's height as its `height`. Two further options let a montage that mixes signal types draw each type the way it is read.
 
 **Group heights.** `groupHeights` gives each channel of a group a relative height, one entry per `layout` group. A channel in a group of height 2 takes twice the room of a channel in a group of height 1; a missing, zero or negative entry is 1, so a montage without the option lays out as before. The weight is per channel, so a group missing some of its channels on a given recording shrinks rather than spreading the rest over its share. The same option is accepted by `ConfigChannelLayout` and by `calculateSignalOffsets` in core, and a montage keeps its heights with its saved layout when the layout is reapplied with new spacing settings.
 

@@ -22,6 +22,7 @@ On the right end of the controls bar is a set of tool buttons:
 - The `[[icon:magnifying-glass-waveform]]` **inspection tool** allows selecting (by `[[icon:mouse]]` dragging) an EEG signal segment for closer inspection in the [EEG analysis window](docs/eeg-module/analysis-tools). Alternatively, the `I` key can be used to toggle the inspection tool.
 - The `[[icon:highlighter]]` **annotate tool** creates an annotation where the signal is clicked or dragged over (see [creating annotations](docs/annotations#creating-annotations)). It is disabled while the recording's annotations are locked. `Shift+A` repeats the last saved annotation over the selection, or at the cursor with nothing selected.
 - The `[[icon:message-middle]]` opens the **annotation display** on the right end of the viewer. Optionally, the `A` key can be used to toggle the drawer when no selection is active.
+- The `[[icon:layer-group]]` opens the **channel groups** sidebar, which lists the groups of the active montage — the temporal and parasagittal chains of a double banana, the shafts of a stereo-EEG recording — with a switch for each. The two sides of a homologous chain share a row, with a switch for each side. *Show all groups* undoes every change. The button is disabled for a montage that is not built from [channel groups](docs/eeg-module#channel-groups-and-side-order).
 - The `[[icon:file-lines]]` opens the **report window**. The `R` key toggles it as well.
 
 ### Channel labels
