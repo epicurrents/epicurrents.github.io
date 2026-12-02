@@ -193,6 +193,14 @@ const resource = await app.loadStudy('eeg/edf-url', 'https://example.com/recordi
 
 `loadStudy(loader, source, options?)` takes the importer name registered in step 3 and the source: a URL, a list of URLs, or a `FileSystemItem` for files and folders the user opened. The options are the study loader's, among them `name` and `dataset`, which adds the resource to a dataset other than the active one. The returned promise resolves with the resource once the study has been loaded and added to the dataset, or with `null` if loading failed; preparing the resource starts at that point and continues in the background.
 
+A biosignal source may hold a channel twice: as it is now, and as an earlier version of the recording had it, kept beside it under a name of its own so the two can be compared. The source says nothing of that in its labels, so the host names such signals in the `channelVariants` option, a map from each kept signal's name to the name of the channel it is a variant of, both as the source lists them:
+
+```ts
+const resource = await app.loadStudy('eeg/edf-url', url, { channelVariants: { MISC_1: 'Fp1', MISC_2: 'Fp2' } })
+```
+
+A signal named there takes no row of its own. Each of its channel's traces, as recorded and in every montage derivation the channel is the active signal of, is drawn with a second trace computed the same way from the variant, at reduced opacity over the first; the channel's own `variantOf` property names the channel it belongs to. A name the source does not list is ignored, and without the option every signal is a channel of its own, whatever it is called. The EEG and accelerometry modules read the option.
+
 ### 8. Preparing a recording before it is shown (optional)
 
 A recording reaches `'ready'` with its header parsed and its worker acquired, but with no signal data behind it — the buffer allocation, montage construction and cache fill all run when the resource is *activated*. For an application that already knows which recording comes next, that cost can be moved to a moment where the user is looking at something else:
