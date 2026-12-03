@@ -229,6 +229,10 @@ const resource = app.listStudy({
     onLoad: async (resource) => {
         // Runs beside the read of the study; the setup waits for it.
     },
+    resolveOptions: async (resource) => {
+        // Runs before the read of the study; what it resolves is merged over `options`.
+        return { channelVariants: await fetchKeptVariants(resource.name) }
+    },
 })
 ```
 
@@ -241,6 +245,8 @@ const loaded = await resource.load()
 ```
 
 The study is read as `loadStudy` would read it and the setup finishes on the same object, so a reference to the resource stays valid: its `state` goes from `added` through `loading` to `ready`, or to `error` with an `errorReason`, and `retryLoad` loads a failed one again. Calls made while a load is running share it, and reads through one importer run one at a time. A listing's `onLoad` is called with the resource as the load reads the study and runs beside the read, and the setup waits for it, so what it gives the resource, such as a trusted interruption table, is there when the setup looks for it.
+
+A listing takes its `options` when the study is listed, which is before a host has asked a server anything about it. Options a host can only learn as the study is opened, such as the `channelVariants` of the version being read, come from the listing's `resolveOptions`. It is called with the resource before the read, the read waits for it, and what it resolves is merged over `options` for the importer and for the resource's setup; `null` adds nothing. Like `onLoad` it is called once for each read of the study, and a resolver that throws is logged and leaves the study to be read with `options` alone, so it delays a load and never fails one.
 
 Given `{ parent }` instead of a dataset, `listStudy` lists the study as one of that resource's `childResources`, such as a study attached to a recording, and the child is destroyed with its parent.
 
