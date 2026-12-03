@@ -7,6 +7,7 @@ The EEG interface module contains a set of analysis tools that can be used in th
 - Displaying exact durations and amplitudes of signal segments.
 - Inspecting segments more closely, including time and amplitude difference between exact positions (e.g. to calculate spike duration).
 - Scalp voltage field topogram at the cursor position, drawn both as a flat map and on a three-dimensional head surface.
+- A channel survey, which measures the amplitude and dominant frequency of every channel over one time range at once.
 
 ### Usage
 
@@ -33,7 +34,9 @@ The graph includes guidelines for the four commonly used frequency ranges:
 - `Alpha`: from **8 Hz** to below **13 Hz**.
 - `Beta`: from **13 Hz** to below **30 Hz**.
 
-The graph runs up to 30 Hz. Beside it, a table lists each band's relative power as a percentage and its peak frequency, with the largest values in bold.
+The graph runs up to 30 Hz and is scaled to the frequencies from 0.5 Hz up; the segment's offset and any slow drift are removed before the spectrum, so they do not swamp the lowest frequencies. Beside it, a table lists the dominant rhythm and each band's relative power as a percentage and its peak frequency, with the largest values in bold.
+
+EEG power falls as frequency rises, so the graph is highest at its left end whether or not a rhythm is present. The **Relative to background** toggle beside the table's header draws the spectrum divided by that falling background instead, fitted to the shown frequencies, so the background lies level along the dashed line and a rhythm stands up from it. The dominant rhythm is the peak standing highest above the background, the same one the [channel survey](#channel-survey) shows, and is marked on the graph; a segment with no peak standing clearly above it shows `–`. With the toggle on, the table follows the graph: each band shows how many times the background's power it holds in place of its share, and the frequency of its highest point on the graph. The band in bold is the one holding the most power over the background, which the channel survey names for a channel with no clear rhythm, and the band holding the dominant rhythm, if any, has its frequency in bold.
 
 A drag shorter than the `eeg.minSignalSelection` setting (0.2 s by default) is cancelled rather than selected. Selecting longer segments allows for more detailed analysis; for segments under 1 second the analysis may be unreliable.
 
@@ -41,7 +44,7 @@ A drag shorter than the `eeg.minSignalSelection` setting (0.2 s by default) is c
 
 Holding a mouse over the graph will display the exact frequency at that point.
 
-The upper right corner of the analysis window displays channel names and graph colors of up to three signal segments. Clicking [`[[icon:mouse]]`] on the channel name will select that segment.
+The upper right corner of the analysis window displays channel names and graph colors of up to three signal segments. Clicking [`[[icon:mouse]]`] on the channel name will select that segment. With more than three segments selected, the window compares the first two with the one it was opened on, so clicking any later segment brings that segment into the comparison.
 
 Below the FFT tool is a `signal properties` display that shows the selected signal segment, its duration and maximum positive and negative amplitudes.
 
@@ -89,6 +92,25 @@ The map's appearance is configured under the `Voltage field topogram` heading of
 - **Fixed voltage scale** — the voltage in µV mapped to full colour saturation. At `0` every frame is scaled to its own maximum, which is what makes a single field easiest to read but also renders a flat stretch and a burst identically. Setting a fixed scale is what allows amplitudes to be compared across a time window.
 - **Colour saturation of the mid range** — at `0` the colour is proportional to the voltage, which is the clearest setting for focal findings such as spikes. Raising it lifts low-amplitude structure into view — a diffuse asymmetry, a background gradient — at the cost of making a focal field appear to spread further than it does.
 - **Colours** — the colours of the most negative and most positive values and of the midpoint. The default poles stay distinguishable for the common forms of colour vision deficiency, and the midpoint is deliberately neutral; a hue there reads as a third category.
+
+### Channel survey
+
+The channel survey applies the FFT tool's dominant rhythm to every channel at once. It measures one time range across the whole montage and shows, level with each channel, the channel's amplitude and its dominant frequency, in a column laid over the right end of the plot. Where the traces are drawn in colour, for example with the sides of the head coloured, each channel's measures are shown in the colour of its trace.
+
+The survey is a cursor tool, turned on with its toolbar button or the `S` key, which opens the column. With a fixed page length, the column takes its space from the plot, which fits the page into the width left, so a page keeps its length and paging keeps its boundaries. With a timescale set in centimetres per second, the column instead covers the end of the page, leaving the timescale as it is, and paging steps by the part of the page left uncovered. With it on, dragging [`[[icon:mouse]]`] across the plot, anywhere and on any channel, marks the range, and the measures follow as it is drawn. The range can then be adjusted in place: dragging either edge moves that end, and dragging the range itself moves it as a whole, keeping its length. The measures follow while the range moves and are taken again once it comes to rest. A new drag outside the range replaces it. Turning the tool off, or pressing `Esc`, removes the survey.
+
+- **Amplitude** is the peak-to-peak amplitude, the full excursion of the signal over the range, or its root mean square around the mean. The `p-p` / `RMS` button above the amplitudes switches between the two, and the choice is remembered. RMS is less sensitive to a single sharp transient and reads lower than the visual amplitude; for a sine it is about 0.35 times the peak-to-peak value.
+- **Frequency** is the dominant rhythm between 0.5 and 30 Hz, from the same Welch spectrum the FFT tool draws. EEG power falls as frequency rises, so the strongest power is nearly always at the lowest frequencies whether or not a rhythm is present; the survey instead shows the spectral peak that stands highest above that falling background. A channel with no peak standing clearly above it shows instead, in italics, the symbol of the frequency band holding the most power over the background, such as *α*, if one clearly does; a rhythm too weak or too brief to form a clear peak often still lifts its band. Holding the pointer over the symbol shows the band's name and how many times the background's power it holds. A channel with neither shows `–`. How clearly is judged against how much the channel's spectrum scatters, so a short range, whose spectrum is less certain, shows only a strong rhythm, and a longer range finds a weaker one. The frequency is shown in whole hertz; the spectrum is read in steps of about 0.5 Hz, though a range shorter than 2 seconds cannot tell frequencies that close apart, and a range shorter than 0.5 seconds is not accepted.
+
+Only EEG and MEG channels are measured; other channels, such as EKG, EOG or EMG, show dashes. Both measures are taken from the signals as displayed: in the active montage and with the active filters. Changing the montage or a filter measures the range again. A gap in the recording is left out of the amplitude. A channel that cannot be measured shows a dash.
+
+The range stays where it is when the view moves on. While none of it is on the page, the column keeps the last measures and offers a `Show` button that brings the range back into view.
+
+The `Range` / `Page` button above the frequencies switches to measuring the whole visible page instead, with no range drawn. The column then stays in place and the cursor is free for other tools, such as selecting signals or annotating, and the measures are taken again each time the view comes to rest on a new page. Any part of the page under the column or an open sidebar is left out. Pressing the button again, or the survey tool's toolbar button, goes back to drawing a range. The *Open recordings with the channel survey measuring the visible page* option in the EEG settings starts the EEG viewer this way when a recording opens, except on a cascade montage.
+
+The survey is not available on a [cascade montage](docs/eeg-module/eeg-viewer#cascade-montage-view), whose rows are not channels.
+
+The colour of the range and the frequency window are set with the `eeg.tools.surveyRange` settings (`color`, `minFrequency`, `maxFrequency`); `amplitudeMode` holds the amplitude choice and `openPageOnLoad` the option to open recordings in page mode.
 
 ## Trends
 
