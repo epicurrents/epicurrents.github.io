@@ -47,6 +47,8 @@ This setting decides which way a trace is drawn and nothing else; the sample val
 - `On`: Traces are drawn using the browser's WebGL antialiasing. Due to technical limitations the traces can only be drawn at 1px thickness. Antialiasing can improve perceived contrast between the trace and background on high-density displays.
 - `Off`: Traces are drawn without antialising applied (default).
 
+In a browser that gives out no WebGL context the traces are drawn on a 2D canvas, and the viewer says so once. Drawing is then slower, most noticeably while scrolling, and this setting changes nothing, since a 2D canvas always smooths its lines.
+
 #### Montage, navigator and trend options
 
 - **Default montage** — the montage a new recording opens in (`eeg.defaultMontage`, *As recorded* by default). See [built-in setups and montages](#built-in-setups-and-montages).
