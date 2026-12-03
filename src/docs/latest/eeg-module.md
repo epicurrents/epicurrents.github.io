@@ -49,6 +49,18 @@ This setting decides which way a trace is drawn and nothing else; the sample val
 
 In a browser that gives out no WebGL context the traces are drawn on a 2D canvas, and the viewer says so once. Drawing is then slower, most noticeably while scrolling, and this setting changes nothing, since a 2D canvas always smooths its lines.
 
+**How EEG traces are drawn** (`eeg.plotRenderer`)
+- `WebGL`: Traces are drawn by the graphics processor, one pixel wide (default). This is the choice that falls back to the 2D canvas where the browser gives out no WebGL context.
+- `2D canvas`: Traces are drawn on a 2D canvas, which is slower and can draw a trace of any width.
+
+**Width of the EEG traces** (`eeg.trace.width`)
+
+The width of a trace in pixels, from 0.5 to 5 in steps of 0.5. It can be set while the traces are drawn on the 2D canvas, and is one pixel otherwise.
+
+**Draw no more of a signal than the screen can show** (`eeg.downsampleToPixels`)
+- `On`: Where a trace has more than two samples per screen pixel, each pixel column is drawn as the lowest and the highest value that fall on it. Peaks stay visible and the sample values that tools and cursors read are not changed. Long pages and recordings with a high sampling rate scroll faster.
+- `Off`: Every sample is drawn, or every *n*th sample of a recording sampled at 1000 Hz or more (default).
+
 #### Montage, navigator and trend options
 
 - **Default montage** — the montage a new recording opens in (`eeg.defaultMontage`, *As recorded* by default). See [built-in setups and montages](#built-in-setups-and-montages).
