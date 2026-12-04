@@ -184,7 +184,11 @@ sudoedit /etc/epicurrents-updater/config
 
 then set `REMOTE_UPDATE_ENABLED=true` beside `REMOTE_MAINTENANCE_ENABLED=true` in `.env` and recreate `web`, `celery` and `celery-beat` as above. The tab shows the agent's heartbeat and reports it as not running after two minutes without one.
 
-The agent's config, `/etc/epicurrents-updater/config`, holds `DEPLOY_ROOT`, `ENABLED`, `ALLOW_CHECKOUT`, `SELF_UPDATE`, `MIN_FREE_BYTES`, `HEALTH_TIMEOUT`, `DRAIN_TIMEOUT` and `VERIFY_WINDOW_MINUTES`. The agent refuses a config that is not root-owned or is writable by anyone else.
+The agent's config, `/etc/epicurrents-updater/config`, holds `DEPLOY_ROOT`, `ENABLED`, `ALLOW_CHECKOUT`, `SELF_UPDATE`, `MIN_FREE_BYTES`, `HEALTH_TIMEOUT`, `DRAIN_TIMEOUT`, `VERIFY_WINDOW_MINUTES`, `UPTIME_PING_URL` and `UPTIME_PING_INTERVAL`. The agent refuses a config that is not root-owned or is writable by anyone else.
+
+### Uptime monitoring
+
+A deployment no monitor can reach from outside can be watched through the agent. Set `UPTIME_PING_URL` in its config to a Healthchecks-compatible ping URL (healthchecks.io, or a self-hosted Healthchecks), and every `UPTIME_PING_INTERVAL` seconds (300 by default) the agent asks the web container's readiness probe and pings the URL when the platform answers ready, or the URL with `/fail` appended when three probes in a row do not. A host that is down sends nothing, which the monitor reports once its grace period runs out. The ping works with `ENABLED=0`, so a deployment that wants only the monitor installs the agent and sets this one key. Nothing is sent while an update or a rollback runs, so set the check's grace period longer than an update takes. Treat the URL as a secret: whoever holds it can report the platform up.
 
 ### Applying a release
 
