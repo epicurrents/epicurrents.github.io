@@ -171,6 +171,8 @@ A montage's worker is started on demand. `MontageService` records its setup, its
 
 Two consequences for code that drives a montage directly. The first read after activation or after a montage switch includes the worker's start. And a module that precaches montages starts its workers at construction, since they fill an output buffer whether or not anything reads it.
 
+A montage worker reading shared memory also keeps one working buffer on its own heap, outside the shared buffer and the memory manager's accounting. Each read copies the input samples it needs into it before deriving from them, and the buffer grows to the largest read so far, up to `MontageProcessor.INPUT_SCRATCH_MAX_SAMPLES` (128 MB); a larger read copies into buffers that go with the read. The resource has a montage drop the buffer when it stops being the active one, through `BiosignalMontage.releaseScratch()`, so only the displayed montage holds one, and level 1 of the teardown drops it as well.
+
 ### Cross-activation state leaks
 
 The most common source of bugs at this layer is **cross-activation state** — fields that belong logically to one SAB occupancy session but live on the recording object and are not reset when the buffer is freed. If any such field survives `releaseSignalArrays()` or `releaseBuffers()`, the next activation can misread it and skip caching, leaving the buffer permanently empty.
