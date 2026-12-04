@@ -42,7 +42,7 @@ When a project's `settings.py` is present, its values are merged onto the base s
 | Setting type | Behaviour |
 |---|---|
 | `INSTALLED_APPS`, `MIDDLEWARE`, `AUTH_PASSWORD_VALIDATORS`, `AUTHENTICATION_BACKENDS`, `PASSWORD_HASHERS` | Project list **appended** (duplicates skipped) |
-| `CELERY_BEAT_SCHEDULE`, `TEXT_HYGIENE_PATTERNS` | Project dict **merged** (project wins on key conflicts) |
+| `CELERY_BEAT_SCHEDULE`, `RECORDING_CONVERTERS`, `TEXT_HYGIENE_PATTERNS` | Project dict **merged** (project wins on key conflicts) |
 | Everything else | Project value **replaces** the base value |
 
 Precedence is `common < plugins < project < .env`: enabled plugins' settings are merged first, the project's on top of them, and an environment variable still wins over both.
