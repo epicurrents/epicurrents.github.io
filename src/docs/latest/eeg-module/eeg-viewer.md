@@ -84,6 +84,8 @@ Sometimes EEG recordings have gaps in the data. These gaps are shown as gray are
 ![eeg-navigator-with-gaps](/img/eeg-navigator-gaps.png)
 _An EEG file with two longer gaps._
 
+When a file with gaps does not record where they are, their positions are only known once that part of the file has been read. Until then the unread part at the end of the navigator is shaded a darker gray, and browsing stops at its edge; the shading recedes as loading proceeds. The green bar along the bottom of the navigator shows which parts of the recording are loaded.
+
 Double-clicking [`[[icon:mouse]]`] on the navigator will browse to that point in the recording, attempting to position the clicked point in time in the middle of the screen.
 
 ### Trend strip
