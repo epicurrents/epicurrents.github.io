@@ -10,7 +10,7 @@ The module is part of the interface (`@epicurrents/interface/modules/native`) ra
 
 The module has no format list of its own: a file plays or displays if the browser's media element can decode it, so the supported containers and codecs are those of the browser in use. The file picker does not filter by type.
 
-A file the browser cannot open shows `The file could not be opened.` with a `[[icon:triangle-exclamation]]` warning instead of the media.
+A file the browser cannot open shows `The file could not be opened.` with a `[[icon:warning]]` warning instead of the media.
 
 A WAV file opened from the `Audio` section is played as sound. To display a WAV file as a signal trace, open it from the `Electromyography` section instead (see [EMG module](docs/emg-module)).
 

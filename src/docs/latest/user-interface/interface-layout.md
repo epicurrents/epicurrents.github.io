@@ -18,9 +18,9 @@ The viewport is responsible for displaying the actual data of the opened study. 
 All viewports have a `controls` bar on the top. Like the viewport itself, the content of the controls bar depend on the type of the study.
 
 Common to all viewports are a set of three icons at the left end of the controls bar that provide quick actions for the current `dataset`:
-- `[[icon:bars]]` Toggles the dataset navigator; if the navigator is visible clicking this hides it and vice versa.
-- `[[icon:angle-up]]` Selects the item that is above the currently open item in the dataset navigation. This control is disabled when the open item is the first in the dataset.
-- `[[icon:angle-down]]` Selects the item that is below the currently open item in the dataset navigation. This control is disabled when the open item is the last in the dataset.
+- `[[icon:menu]]` Toggles the dataset navigator; if the navigator is visible clicking this hides it and vice versa.
+- `[[icon:keyboard_arrow_up]]` Selects the item that is above the currently open item in the dataset navigation. This control is disabled when the open item is the first in the dataset.
+- `[[icon:keyboard_arrow_down]]` Selects the item that is below the currently open item in the dataset navigation. This control is disabled when the open item is the last in the dataset.
 
 The same actions have hotkeys: `` ` `` (backquote) toggles the dataset navigator, `` Alt+` `` opens the next item and `` Alt+Shift+` `` the previous one.
 
@@ -50,7 +50,7 @@ The help menu gives access to the in-app `Instructions` and the external `Online
 
 ### The three-dot menu
 
-The three-dot menu `[[icon:ellipsis]]` at the right edge of the menu bar contains options to set the application into full-screen mode or expanded mode (`Expand viewer`), which hides the controls, the dataset navigator and the footer. The menubar stays visible, and `Collapse viewer` in the same menu returns to the normal layout.
+The three-dot menu `[[icon:more_horiz]]` at the right edge of the menu bar contains options to set the application into full-screen mode or expanded mode (`Expand viewer`), which hides the controls, the dataset navigator and the footer. The menubar stays visible, and `Collapse viewer` in the same menu returns to the normal layout.
 
 ## The dataset component
 
@@ -62,7 +62,7 @@ The dataset selector contains currently available datasets and an options to cre
 
 ### Dataset inspector
 
-Resources from the active dataset are listed in the dataset inspector, grouped under a header for each modality. In addition to the name of the resource, the inspector shows basic information about each resource, depending on its type: the number of signals, the duration, the page count or the date. Clicking on a resource sets it active, and the close button (`[[icon:xmark]]`) on the item closes it. Only one resource can be active at a time. A study the dataset lists without having loaded it yet is loaded when it is opened.
+Resources from the active dataset are listed in the dataset inspector, grouped under a header for each modality. In addition to the name of the resource, the inspector shows basic information about each resource, depending on its type: the number of signals, the duration, the page count or the date. Clicking on a resource sets it active, and the close button (`[[icon:close]]`) on the item closes it. Only one resource can be active at a time. A study the dataset lists without having loaded it yet is loaded when it is opened.
 
 ### Dataset footer
 

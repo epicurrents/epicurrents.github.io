@@ -23,9 +23,9 @@ The channels of a WAV file carry no names, so they are labelled `Chan 1`, `Chan 
 
 On the right end of the bar:
 
-- `[[icon:bars]]` `Toggle cascade view` switches between the cascade of the first channel and the raw signals (see [Cascade view](#cascade-view)).
+- `[[icon:menu]]` `Toggle cascade view` switches between the cascade of the first channel and the raw signals (see [Cascade view](#cascade-view)).
 - `[[icon:search]]` `Inspect EMG segments` switches the pointer to the inspection cursor. The `I` key toggles it as well.
-- `[[icon:message-middle]]` `Toggle annotation tools` opens the annotation sidebar on the right. The `A` key toggles it when no selection is active.
+- `[[icon:chat_bubble]]` `Toggle annotation tools` opens the annotation sidebar on the right. The `A` key toggles it when no selection is active.
 
 ### Navigator
 
@@ -33,9 +33,9 @@ The navigator below the trace shows the whole recording, with the visible page m
 
 The buttons on its right:
 
-- `[[icon:backward-step]]` rewinds playback and returns to the start of the recording. It is disabled while audio is playing.
-- `[[icon:play]]` / `[[icon:pause]]` starts and pauses audio playback. The `Space` key does the same.
-- `[[icon:chevron-left]]` / `[[icon:chevron-right]]` move one page backward or forward.
+- `[[icon:skip_previous]]` rewinds playback and returns to the start of the recording. It is disabled while audio is playing.
+- `[[icon:play_arrow]]` / `[[icon:pause]]` starts and pauses audio playback. The `Space` key does the same.
+- `[[icon:chevron_left]]` / `[[icon:chevron_right]]` move one page backward or forward.
 
 ### Keyboard and mouse
 
@@ -55,7 +55,7 @@ Filters are applied in the cascade rows only. The raw-signal view is drawn unfil
 
 ## Audio playback
 
-The `[[icon:play]]` button starts playback from the beginning of the visible page if the view has been moved while playback was paused, and otherwise resumes where it stopped. `Space` always resumes where playback stopped. The view follows playback a page at a time. When playback reaches the end of the recording it rewinds, and the view returns to the start.
+The `[[icon:play_arrow]]` button starts playback from the beginning of the visible page if the view has been moved while playback was paused, and otherwise resumes where it stopped. `Space` always resumes where playback stopped. The view follows playback a page at a time. When playback reaches the end of the recording it rewinds, and the view returns to the start.
 
 The audio is built from the cached signal, so playback is available once the recording has loaded.
 

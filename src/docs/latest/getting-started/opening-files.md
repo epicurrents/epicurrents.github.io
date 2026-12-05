@@ -53,7 +53,7 @@ The channel table lists the recording's signal channels in the recording's own o
 - The checkbox includes the channel in the export or leaves it out.
 - `Output label` is the name the channel is written under. Clearing it goes back to the source channel's label.
 - `Source channel` names the channel the samples come from.
-- `[[icon:chevron-up]]` and `[[icon:chevron-down]]` move the channel up and down; the file is written in the order of the table.
+- `[[icon:keyboard_arrow_up]]` and `[[icon:keyboard_arrow_down]]` move the channel up and down; the file is written in the order of the table.
 
 ### Sampling rate
 

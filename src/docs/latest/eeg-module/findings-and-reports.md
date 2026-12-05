@@ -8,7 +8,7 @@ An annotation with a finding and no text is shown by the finding's name on the p
 
 ### Opening the picker
 
-The picker is the row below the text and class fields of the annotation editor, marked with `[[icon:wave-pulse]]`. The editor opens when an annotation is created (see [creating annotations](docs/annotations#creating-annotations)) or when an existing one is double-clicked [`[[icon:mouse]]`]. The terms are loaded the first time the picker is shown, and a spinner stands in for the row until then.
+The picker is the row below the text and class fields of the annotation editor, marked with `[[icon:vital_signs]]`. The editor opens when an annotation is created (see [creating annotations](docs/annotations#creating-annotations)) or when an existing one is double-clicked [`[[icon:mouse]]`]. The terms are loaded the first time the picker is shown, and a spinner stands in for the row until then.
 
 On a locked annotation the picker is read-only: it shows the coded finding and its properties, and an annotation without a finding shows no picker row at all.
 
@@ -22,7 +22,7 @@ There are four ways to pick a finding:
 
 Each result names the group the finding belongs to, so that findings of the same name in different groups, such as a spike and the critical-care spike-and-wave pattern, are not mixed up. Hovering a result shows the term's description.
 
-The chosen finding replaces the search field, followed by its group name. `[[icon:xmark]]` (`Remove finding`) removes it, and the annotation is then uncoded again.
+The chosen finding replaces the search field, followed by its group name. `[[icon:close]]` (`Remove finding`) removes it, and the annotation is then uncoded again.
 
 ### Properties
 
@@ -54,11 +54,11 @@ A code the picker did not write, such as one that came with an imported file, is
 
 One finding often appears as many events: the same spike in several places, or a discharge repeated through a recording. Events of one finding can share a finding group, a number from 100 to 999 stored in the code. The group is shown beside the finding as `Group <number>`, and hovering or selecting one of its events marks the others.
 
-A group is started by copying an annotation that has a finding. `Shift+A` repeats the last saved annotation over the selection or at the cursor, and `[[icon:stamp]]` in the picker row saves the annotation and turns on the annotate tool, so that each click on the signal adds a copy. The first copy of a finding that is in no group starts a new one, which the original joins too. Each copy takes its location and side from the channels it is placed on.
+A group is started by copying an annotation that has a finding. `Shift+A` repeats the last saved annotation over the selection or at the cursor, and `[[icon:approval]]` in the picker row saves the annotation and turns on the annotate tool, so that each click on the signal adds a copy. The first copy of a finding that is in no group starts a new one, which the original joins too. Each copy takes its location and side from the channels it is placed on.
 
 With a group in place:
-- `[[icon:check-double]]` saves the annotation and gives the other events of its group the same finding and properties, each keeping its own location. Locked events are left as they are.
-- `[[icon:link-slash]]` takes the annotation out of its group and leaves the rest of the group as it is.
+- `[[icon:done_all]]` saves the annotation and gives the other events of its group the same finding and properties, each keeping its own location. Locked events are left as they are.
+- `[[icon:link_off]]` takes the annotation out of its group and leaves the rest of the group as it is.
 - Removing the finding and picking another in the same edit keeps the annotation in its group.
 
 ### When the picker is limited
@@ -69,7 +69,7 @@ The vocabulary is HED-SCORE, licensed CC BY 4.0; the release in use is named at 
 
 ## The report
 
-The report window holds a structured form for describing the recording. Open it with the `[[icon:file-lines]]` button at the right end of the controls bar or with the `R` key, which also closes it.
+The report window holds a structured form for describing the recording. Open it with the `[[icon:description]]` button at the right end of the controls bar or with the `R` key, which also closes it.
 
 Like the [analysis tools](docs/eeg-module/analysis-tools#usage), the report opens in a window of its own: a Picture-in-Picture window where the browser supports it, otherwise a window over the viewer moved by its title bar. The button in its corner moves it from one to the other. The report window can also be resized. One such window is shown at a time, so opening the report closes the analysis window.
 

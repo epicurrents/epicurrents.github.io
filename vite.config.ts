@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
 import vue from '@vitejs/plugin-vue'
+import { docIconsPlugin } from './src/docIconsPlugin'
 import { searchIndexPlugin } from './src/searchIndexPlugin'
 
 // https://vite.dev/config/
@@ -8,6 +9,7 @@ export default defineConfig({
     assetsInclude: ['**/*.md'],
     base: '/',
     plugins: [
+        docIconsPlugin(),
         searchIndexPlugin(),
         vue({
             template: {

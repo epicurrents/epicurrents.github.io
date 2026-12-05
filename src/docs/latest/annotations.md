@@ -125,9 +125,9 @@ Setting `resource.annotationsHold` to a reason string holds the resource against
 
 Annotations can be created in these ways:
 
-- **Annotations menu** — open with the `A` key (when no selection is active) or the [[icon:message-middle]] button in the controls bar; use the form to create a new event at a specific time.
+- **Annotations menu** — open with the `A` key (when no selection is active) or the [[icon:chat_bubble]] button in the controls bar; use the form to create a new event at a specific time.
 - **Keyboard shortcuts** — `A` pressed together with a quick code creates an annotation of that class: `A+0` event, `A+1` activation, `A+2` comment, `A+3` technical. `A` alone with a selection active annotates the selection with the default class, and `Shift+A` repeats the last saved annotation over the selection or, with nothing selected, at the cursor.
-- **Annotate tool** — the [[icon:highlighter]] button in the controls bar turns on a cursor tool: clicking on the signal creates an event of the default class, dragging creates a span, and holding `Shift` makes the annotation global; the editor then opens on the new annotation. The tool is disabled while the resource is [locked](#locking).
+- **Annotate tool** — the [[icon:ink_highlighter]] button in the controls bar turns on a cursor tool: clicking on the signal creates an event of the default class, dragging creates a span, and holding `Shift` makes the annotation global; the editor then opens on the new annotation. The tool is disabled while the resource is [locked](#locking).
 - **Context menu** — right-click [`[[icon:mouse]]`] on the recording.
 
 When a signal selection is active (a range has been dragged on the trace), the new annotation is created over that selection with the selection's start time and duration pre-filled. When there is no active selection, an instantaneous (spot) annotation is created at the cursor position.

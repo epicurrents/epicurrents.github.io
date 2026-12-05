@@ -8,6 +8,7 @@ import toc from 'markdown-it-table-of-contents'
 import { useRoute } from 'vue-router'
 import PlatformStatus from '../components/PlatformStatus.vue'
 import codeBlocks from '../highlight'
+import icons from 'virtual:doc-icons'
 
 const route = useRoute()
 const isPlatformPage = computed(() => route.path.includes('/platform/'))
@@ -64,10 +65,10 @@ const loadDoc = async (path: string[]) => {
             )
         const rendered = md.render(docFinal)
         content.value = rendered
-            // Add inline SVG icons.
+            // Add inline SVG icons, the same Material Symbols the interface draws (see docIconsPlugin).
             .replace(
                 /\[\[icon:([^\]]+)\]\]/g,
-                `<wa-icon name="$1" variant="regular"></wa-icon>`
+                (_match, name: string) => `<span class="doc-icon" role="img" aria-label="${name}">${icons[name]}</span>`
             )
         isLoading.value = false
         requestAnimationFrame(() => {
@@ -182,6 +183,19 @@ h1 wa-spinner {
     position: relative;
     top: 0.125em;
     margin-inline-end: 0;
+}
+.doc :deep(.doc-icon) {
+    display: inline-block;
+    position: relative;
+    top: 0.125em;
+    width: 1.25em;
+    height: 1.25em;
+}
+.doc :deep(.doc-icon svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
 }
 .nav {
     display: flex;

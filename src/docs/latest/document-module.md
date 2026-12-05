@@ -23,7 +23,7 @@ An HTML file is read as it is and sanitized with [DOMPurify](https://github.com/
 
 The controls bar sets the text size:
 
-- `[[icon:minus]]` `Decrease size` and `[[icon:plus]]` `Increase size` step the size by 10 %.
+- `[[icon:remove]]` `Decrease size` and `[[icon:add]]` `Increase size` step the size by 10 %.
 - **Scale** selects a size from 50 % to 200 %.
 
 ## PDF
@@ -32,7 +32,7 @@ A PDF page is rendered to a canvas scaled to fit the viewer, and re-rendered whe
 
 The controls bar pages through the document:
 
-- `[[icon:chevron-left]]` `Previous page` and `[[icon:chevron-right]]` `Next page`.
+- `[[icon:chevron_left]]` `Previous page` and `[[icon:chevron_right]]` `Next page`.
 - **Page** selects a page by number and shows the page count beside it. It is disabled for a single-page document.
 
 The arrow keys page as well: `→` and `↓` go to the next page, `←` and `↑` to the previous one. They follow the [Require Alt for hotkey actions](docs/user-interface/settings#require-alt-for-hotkey-actions) setting.

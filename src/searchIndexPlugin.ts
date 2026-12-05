@@ -19,7 +19,8 @@ function stripMarkdown(text: string): string {
         .trim()
 }
 
-function collectMdFiles(dir: string): string[] {
+/** Recursively list the Markdown files under `dir`. */
+export function collectMdFiles(dir: string): string[] {
     const results: string[] = []
     for (const entry of readdirSync(dir)) {
         const full = join(dir, entry)
