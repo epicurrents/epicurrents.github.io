@@ -40,7 +40,11 @@ EEG power falls as frequency rises, so the graph is highest at its left end whet
 
 A drag shorter than the `eeg.minSignalSelection` setting (0.2 s by default) is cancelled rather than selected. Selecting longer segments allows for more detailed analysis; for segments under 1 second the analysis may be unreliable.
 
-![fast-fourier-transform-tool](/img/fast-fourier-transform-tool.png)
+![fft-tool-two-rhythms](/img/fft-tool-two-rhythms.png)
+_A span of EEG with a slow rhythmic background and faster superimposed rhythmic activity shows the slow activity as dominant in plain power mode (left) and the fast activity in the `Relative to background` mode (right)._
+
+![fft-tool-single-rhythm](/img/fft-tool-single-rhythm.png)
+_If the slower background is a mix of frequencies, even the power mode may pick up the faster superimposed rhythm as the dominant frequency._
 
 Holding a mouse over the graph will display the exact frequency at that point.
 
