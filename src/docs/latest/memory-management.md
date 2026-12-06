@@ -39,7 +39,7 @@ await createEpicurrentsApp({
 
 Using the core directly, the same is set with `app.configure({ 'app.useMemoryManager': true, 'app.maxLoadCacheSize': 1000*1024*1024 })` before `app.launch()`. On a page started with `createEpicurrentsApp`, the `memory` URL parameter sets the size in MiB, and `memory=0` turns the SAB path off.
 
-A recording whose signal data fits inside `app.maxLoadCacheSize` is cached whole. A larger one is cached as a rolling window of blocks around the view, sized so that three blocks fit inside the budget and capped by the `app.dataBlockDuration` setting, so a large recording loads rather than failing for want of memory.
+A recording whose signal data fits inside `app.maxLoadCacheSize` is cached whole. A larger one is cached as a rolling window of blocks around the view, sized so that three blocks fit inside the budget and capped by the `app.dataBlockDuration` setting, so a large recording loads rather than failing for want of memory. When the view moves to a part the window does not hold, the window first reads the view itself, then the rest of the view's block, the block after it and last the block before it, since a reader is more likely to go forward. A view the window will not reach soon, such as one further into the block being read, is read from the file for display while the window fills.
 
 ## Path A: SharedArrayBuffer
 

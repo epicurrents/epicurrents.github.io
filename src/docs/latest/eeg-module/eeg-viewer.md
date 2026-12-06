@@ -96,6 +96,8 @@ The strip is hidden by default, unless the `eeg.trends.showStrip` setting opens 
 
 Four trend types are implemented — amplitude-integrated EEG, a power spectrogram, a frequency-band ratio and the pairwise derived brain symmetry index. Only the selected trend is computed, and only once the strip is opened, because the per-epoch work shares a worker with the signal requests that fill the first page. A deployment can have the aEEG trend start on its own as soon as caching completes, for a display where the trend is the point rather than an aid; the other three always wait for the strip.
 
+A trend is computed from the signal the viewer has cached. A recording too large to cache whole is cached a window at a time around the view, so its trend fills in where the view has been: a part the view skipped stays empty in the strip until the view, and so the window, reaches it.
+
 Trends read the recording from the viewer's shared-memory signal storage, which the browser provides only on a cross-origin isolated page served over HTTPS or from localhost. Elsewhere the strip stays empty and the browser console names the reason. On the platform, isolation is the `ENABLE_CROSS_ORIGIN_ISOLATION` setting.
 
 **Amplitude-integrated EEG (aEEG)** is the default:
