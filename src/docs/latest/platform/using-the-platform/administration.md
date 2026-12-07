@@ -89,6 +89,8 @@ Where remote updates are enabled:
 2. Select `Apply` on the package, or run `Update the platform`. The platform is locked while the update runs, and a snapshot is taken first.
 3. When the update is running, its job page asks you to check that the platform works and then `Confirm update` before the time shown runs out. Without a confirmation the update is rolled back when the window closes. `Roll back` undoes it at once.
 
+If a step of the update fails, the update is rolled back, and the job page shows `Why it failed` above the agent's log: the step, its error and the last lines it printed.
+
 Rolling back restores the database as it was before the update unless the update applied no database change; everything written since is then lost. `Snapshots on the host` lists the available snapshots with `Take a snapshot` and `Roll back to this`. If accounts were erased after a snapshot was taken, restoring it asks you to acknowledge that their personal data comes back until the erasure is repeated.
 
 ## Viewer settings

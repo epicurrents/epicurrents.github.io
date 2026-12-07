@@ -57,7 +57,7 @@ A package carries an `env-additions` file at its root, merged by the packager fr
 
 ### Files a release removes
 
-A package built with `--tarball` carries a `FILELIST` naming every file it ships, and the deployment keeps the installed release's list at `.epicurrents-files`. After the overlay, `update.sh` deletes what the previous package shipped and the new one does not, and nothing else. A file no package ever listed is never a candidate, and `.env`, `backups/`, `update/`, `static/`, the vendored asset trees, a project with its own `.git`, vendored converters, `local/` and `testdata/` are never touched even when listed. The first update to a deployment without an installed list records the new list and deletes nothing.
+A package built with `--tarball` carries a `FILELIST` naming every file it ships, and the deployment keeps the installed release's list at `.epicurrents-files`. After the overlay, `update.sh` deletes what the previous package shipped and the new one does not, and nothing else. A file no package ever listed is never a candidate, and `.env`, `backups/`, `update/`, `static/`, the vendored asset trees, a project with its own `.git`, vendored converters, `local/` and `testdata/` are never touched even when listed. The first update to a deployment without an installed list records the new list and deletes nothing. Migrations are the exception: from `update.sh` 8 on, a module in a `migrations/` directory the package ships into that the package does not carry is removed on every update, the first included, after the snapshot. A leftover migration from an older build would otherwise stop `migrate`. `--check-archive` lists each one it would remove.
 
 ## Updating a checkout
 
