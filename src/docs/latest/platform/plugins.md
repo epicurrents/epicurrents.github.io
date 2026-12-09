@@ -146,7 +146,7 @@ class MyPluginConfig(PluginConfig):
     default = True
     name = "plugins.myplugin"
     label = "myplugin"
-    requires_platform = ">=0.2,<0.3"
+    requires_platform = ">=0.3,<0.4"
     requires: list[str] = ["annotations"]
 
     def ready(self):

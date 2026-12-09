@@ -79,7 +79,7 @@ class MyProjectConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "projects.myproject"
     label = "myproject"
-    requires_platform = ">=0.2,<0.3"
+    requires_platform = ">=0.3,<0.4"
 
     def ready(self):
         from epicurrents.permissions import register_read_permission_extension
@@ -101,9 +101,9 @@ A project that corrects or analyses every recording registers that work from `re
 
 While stages run, the recording is `processing`; while only jobs run it is `available` and can already be opened; once everything has finished it is `ready`. A failed stage or job is shown on the recording's jobs and does not fail the recording. The recording's author can disable, re-enable or reorder its stages, which reruns them.
 
-> **Important:** platform 0.2 changed what `ready` means. A project that filters on `status="ready"` to mean *the file can be read* should accept `available` too; one that means *everything has finished* keeps `ready`. Pin `requires_platform = ">=0.2,<0.3"` once the project has been checked against that.
+> **Important:** platform 0.2 changed what `ready` means. A project that filters on `status="ready"` to mean *the file can be read* should accept `available` too; one that means *everything has finished* keeps `ready`. A project moving to platform 0.3 checks itself against the points the 0.3.0 release notes list before it pins `requires_platform = ">=0.3,<0.4"`.
 
-`requires_platform` is verified by a system check at `manage.py check`, which runs before `runserver` and `migrate`: an unsatisfied pin blocks the boot and an absent one warns. While the platform is on `0.x` the minor is the breaking bump, so a cap is the next minor (`<0.3`), never `<1`.
+`requires_platform` is verified by a system check at `manage.py check`, which runs before `runserver` and `migrate`: an unsatisfied pin blocks the boot and an absent one warns. While the platform is on `0.x` the minor is the breaking bump, so a cap is the next minor (`<0.4`), never `<1`.
 
 ### API endpoints
 

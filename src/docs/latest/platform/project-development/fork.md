@@ -60,7 +60,7 @@ class MyProjectConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "projects.myproject"
     label = "myproject"
-    requires_platform = ">=0.2,<0.3"
+    requires_platform = ">=0.3,<0.4"
 
     def ready(self):
         pass

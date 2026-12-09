@@ -327,7 +327,7 @@ scripts/make-bootstrap-fixture.sh ~/epicurrents-myproject --dist --with-project 
     --sign-key ~/.epicurrents/release.key
 ```
 
-The signature lands in `<dest>.tar.gz.manifest.sig`, and the public key ships as `RELEASE_KEY.pub` at the package root, so the deployment that installs this package holds the key that verifies the next one. Signing refuses a version that is not greater than the newest release tag, because a package applied remotely must be newer than what it replaces. Ship the archive, the manifest and the signature together.
+The signature lands in `<dest>.tar.gz.manifest.sig`, and the public key ships as `RELEASE_KEY.pub` at the package root, so the deployment that installs this package holds the key that verifies the next one. Signing refuses a version that is not greater than the newest release tag, because a package applied remotely must be newer than what it replaces, and a version the platform's `CHANGELOG.md` has no `## [X.Y.Z]` heading for, so a package of a release still being built cannot carry its number. Ship the archive, the manifest and the signature together.
 
 What a recipient needs to know about keys:
 
