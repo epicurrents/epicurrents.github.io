@@ -95,8 +95,8 @@ The package ships with `biosignal.py`, a Python module pre-loaded into Pyodide t
 |---|---|
 | `biosignal_set_buffers()` | Registers the SAB-backed `Float32Array` views as the source-channel input (called by the service when a recording's mutex is wired in) |
 | `biosignal_move_buffers()` | Replaces those views with views of the same signals at another position, keeping the montages, filters and copied samples (called by the worker after the memory manager has rearranged the buffer) |
-| `biosignal_get_signals(channels, input_stable)` | Computes the requested montage channels (derivation + filtering) from the input, refreshing only the slices it needs. With `input_stable`, a function called once after the copy, it derives nothing and returns `None` when the function says the buffer changed |
-| `biosignal_refresh_channels(specs)` | Batched preload primitive for callers that read many small windows from the same channels |
+| `biosignal_get_signals(channels, input_stable)` | Computes the requested montage channels (derivation + filtering) from the input, refreshing only the slices it needs. It derives nothing and returns `None` when the buffer changed under the copy, which it learns from `input_stable`, a function called once after the copy, or from the worker's own check when given none |
+| `biosignal_refresh_channels(specs)` | Batched preload primitive for callers that read many small windows from the same channels. Fails, and is to be called again, if the buffer kept changing while it copied |
 | `biosignal_set_default_filters()` | Configures the default Butterworth filter cutoffs |
 | `biosignal_set_filter()` | Configures a single filter (highpass / lowpass / notch) |
 | `biosignal_set_montage_filters()` | Sets the channel filters of the active montage |
@@ -119,7 +119,7 @@ To minimise the cost, `biosignal.py` uses **lazy allocation** plus **on-demand s
 
 The copy takes no lock. Two counters in the shared buffer say whether it changed: the [buffer seqlock](docs/memory-management), which a rearrange of the buffer changes, and the input's window epoch, which the reader changes around every write to the signal cache. The worker reads both before the call and passes `biosignal_calculate_signals()` a function that compares them again; the script copies every slice first, calls the function, and derives only from a copy made while neither changed. A part that fails the check comes back with no samples and is requested again by the next view change or cache update.
 
-Per-frame bandwidth is therefore `O(window + header)` instead of `O(full channel)`. Consumers writing their own scripts that read signal data through `_biosignal['input']` should use `biosignal_refresh_channels(specs)` to preload the channels and ranges they need before iterating. That function makes no such check, so a script built on it is safe only on a recording that has finished loading and is not being rearranged.
+Per-frame bandwidth is therefore `O(window + header)` instead of `O(full channel)`. Consumers writing their own scripts that read signal data through `_biosignal['input']` should use `biosignal_refresh_channels(specs)` to preload the channels and ranges they need before iterating. The montage worker gives the code it runs the same check: `biosignal_refresh_channels()` copies its ranges as one read, makes the copy again up to three times if the buffer changed under it, and fails with `The input changed while it was read.` if it kept changing. A failed preload leaves an inconsistent copy behind, so the script must not go on to read it; call the function again, later if a recording is loading. A script that copies from `_biosignal['buffers']` itself gets no check unless it starts one, which `_watch_input()` in `biosignal.py` does.
 
 ### `biosignal_refresh_channels` — the batched preload
 
@@ -139,7 +139,7 @@ await pyodide.runCode(
         ],
     },
 )
-// Inside the loop, biosignal_get_signals' internal dedup means no redundant copies
+// The loop then reads _biosignal['input'] directly; biosignal_get_signals would copy its slices again
 ```
 
 `specs` is a list of `[channel_idx, start, end]` triples. `start` may be less than the data offset and `end` may exceed the channel length — both are clamped to valid SAB bounds, and out-of-bounds positions retain zeros from lazy allocation (callers handle their own padding).
