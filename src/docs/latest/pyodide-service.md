@@ -96,7 +96,8 @@ The package ships with `biosignal.py`, a Python module pre-loaded into Pyodide t
 | `biosignal_set_buffers()` | Registers the SAB-backed `Float32Array` views as the source-channel input (called by the service when a recording's mutex is wired in) |
 | `biosignal_move_buffers()` | Replaces those views with views of the same signals at another position, keeping the montages, filters and copied samples (called by the worker after the memory manager has rearranged the buffer) |
 | `biosignal_get_signals(channels, input_stable)` | Computes the requested montage channels (derivation + filtering) from the input, refreshing only the slices it needs. It derives nothing and returns `None` when the buffer changed under the copy, which it learns from `input_stable`, a function called once after the copy, or from the worker's own check when given none |
-| `biosignal_refresh_channels(specs)` | Batched preload primitive for callers that read many small windows from the same channels. Fails, and is to be called again, if the buffer kept changing while it copied |
+| `biosignal_refresh_channels(specs)` | Batched preload primitive for callers that read many small windows from the same channels. Returns the part of the recording its copy is of. Fails, and is to be called again, if the buffer kept changing while it copied |
+| `biosignal_input_range()` | Returns the part of the recording the input holds, as `[start, end]` in seconds of signal |
 | `biosignal_set_default_filters()` | Configures the default Butterworth filter cutoffs |
 | `biosignal_set_filter()` | Configures a single filter (highpass / lowpass / notch) |
 | `biosignal_set_montage_filters()` | Sets the channel filters of the active montage |
@@ -121,11 +122,19 @@ The copy takes no lock. Two counters in the shared buffer say whether it changed
 
 Per-frame bandwidth is therefore `O(window + header)` instead of `O(full channel)`. Consumers writing their own scripts that read signal data through `_biosignal['input']` should use `biosignal_refresh_channels(specs)` to preload the channels and ranges they need before iterating. The montage worker gives the code it runs the same check: `biosignal_refresh_channels()` copies its ranges as one read, makes the copy again up to three times if the buffer changed under it, and fails with `The input changed while it was read.` if it kept changing. A failed preload leaves an inconsistent copy behind, so the script must not go on to read it; call the function again, later if a recording is loading. A script that copies from `_biosignal['buffers']` itself gets no check unless it starts one, which `_watch_input()` in `biosignal.py` does.
 
+### Positions in the input
+
+The input does not always hold the whole recording. A recording too long for the memory it is given is held as a window that follows what is being viewed, and each channel array then starts at the window start, not at the start of the recording. A channel array is the three-element header followed by the samples, so the sample at time `t` of a channel with sampling rate `fs` is at `3 + round((t - start)*fs)`, where `start` is the start of the window in seconds of signal. Time here is that of the signal data, in which interruptions of the recording take no time.
+
+The window is not always full either. The header's `updated_start` and `updated_end` give the run of samples written so far, in samples from the window start, and are negative when nothing has been written. `biosignal_get_signals()` reads its range where the run holds it and repeats the nearest sample it read over the rest, so that filter padding outside the run is not a step for the filter to ring from; a channel whose range the run holds nothing of comes back as `None`. The montage worker asks it only for parts the run holds whole, apart from their padding.
+
+A script learns the window from `biosignal_input_range()`, or from the `range` in the result of `biosignal_refresh_channels()`, which is the window that copy was made of. Do not pass the window start in from the main thread: the window may have moved by the time the script runs, and only a range read in the same check as the copy is known to belong to it. A preloaded copy stays one of the window it was made of, so read the range again before reusing positions in a later run.
+
 ### `biosignal_refresh_channels` — the batched preload
 
 For workloads that read the same channel(s) repeatedly across many small windows, a single bulk preload is cheaper than many slice refreshes inside the inner loop (each `subarray.assign_to` crosses the JS↔WASM boundary). Two common cases:
 
-- **Trend computation** (e.g. spectrogram trend) — one derivation, scanned across hundreds of epochs covering the full recording. Preload the full range of the referenced channels once, then iterate epochs entirely in Python.
+- **Trend computation** (e.g. spectrogram trend) — one derivation, scanned across hundreds of epochs. Preload the full range of the referenced channels once, then iterate epochs entirely in Python. The full range is what the input holds, which is the whole recording only when it fits, as the section above describes.
 - **Source-localization epoch extraction** — many channels read in small windows at scattered event timestamps. Preload one window covering all channels per event.
 
 ```ts
@@ -142,7 +151,7 @@ await pyodide.runCode(
 // The loop then reads _biosignal['input'] directly; biosignal_get_signals would copy its slices again
 ```
 
-`specs` is a list of `[channel_idx, start, end]` triples. `start` may be less than the data offset and `end` may exceed the channel length — both are clamped to valid SAB bounds, and out-of-bounds positions retain zeros from lazy allocation (callers handle their own padding).
+`specs` is a list of `[channel_idx, start, end]` triples, in positions of the channel array. `start` may be less than the data offset and `end` may exceed the channel length — both are clamped to valid SAB bounds, and out-of-bounds positions retain zeros from lazy allocation (callers handle their own padding).
 
 When the JS heap [fallback path](docs/memory-management#path-b:-js-heap-fallback) is active (no `SharedArrayBuffer`), the Pyodide service is not wired up to montage-side signal data and the slice-refresh model does not apply.
 
@@ -220,7 +229,7 @@ A script that needs persistent state across calls (e.g. precomputed coefficients
 ## Limitations
 
 - **No compiled MNE-C code** — Pyodide is a WASM build of CPython and does not include any Python-C extensions that rely on dynamically loaded shared libraries beyond what is precompiled to WASM. `mne.make_forward_solution` and a few other compiled MNE routines are not available; for source localisation this is worked around by computing the lead field server-side.
-- **No threading** — Pyodide is single-threaded. A script that needs to wait for data cannot block; instead it must return a "not ready" result and the caller must retry once the data is available. See the `updated_start`/`updated_end` check in `biosignal_get_signals` for the canonical handling.
+- **No threading** — Pyodide is single-threaded. A script that needs to wait for data cannot block; instead it must return a "not ready" result and the caller must retry once the data is available. The header's `updated_start` and `updated_end` say what has been written; `_loaded_span` in `biosignal.py` shows how they are read.
 - **External `SharedArrayBuffer` is not zero-copy on the Python side** — every refresh of input samples copies bytes from the SAB to a Python-owned `numpy` array. The slice-refresh design described above keeps each copy small, but it is still a copy. A future Pyodide release that allows aliasing external SABs into wasm-visible memory would remove this cost; until then, treat the input arrays as a cached mirror that must be refreshed on demand.
 - **Cold-start time** — the worker takes several seconds to initialise on first load, and additional time to download any packages beyond `numpy`/`scipy`. Call `pyodide.setupWorker()` early (during `app.launch()`) so the interpreter is warm by the time the user requests an analysis.
 
