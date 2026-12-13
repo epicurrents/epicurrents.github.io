@@ -160,6 +160,20 @@ await createEpicurrentsApp({
 
 Injected montages are added to a recording before its channel layout is applied and before `eeg.defaultMontage` is resolved, so they behave like the built-in ones: they are laid out with the user's spacing settings, and one of them can be the deployment's default montage. (Cascade montages are the exception — they are added after the layout pass on purpose, because a cascade stacks N rows of a single channel and computes its own equidistant offsets that a group layout would overwrite.)
 
+A recording lists its montages in a fixed order: the default montages, then the module's own extras, then the injected ones. The montage hotkeys 1–4 select the first four of that list by position, so an injected montage never takes the key of a default one. To replace a default montage and keep it on its key, change its entry in `eeg.defaultMontages` instead: an entry `[name, label]` may give a montage template as a third item, which is used in place of the module's template of that name. The template goes by the entry's name, whatever its own `name` says, so a montage built on that name as its base is built on the replacement. The setting is read when a recording opens, so set it after the app is created and before the first recording opens:
+
+```ts
+const app = await createEpicurrentsApp({ /* ... */ })
+app.runtime.SETTINGS.setFieldValue('eeg.defaultMontages.default:10-20', [
+    ['rec', 'As recorded'],
+    ['avg', 'Average reference', myAverageTemplate],
+    ['lon', 'Double banana'],
+    ['trv', 'Transverse'],
+])
+```
+
+Keeping the name of the montage it replaces also keeps a user's saved default montage pointing at the replacement.
+
 ## Channel groups and side order
 
 A montage template can be written as named groups of channel derivations rather than as one list of channels. The montage's channel order and layout are then derived from the groups, in the side order the reader has chosen, and the reader can show and hide groups while reading. The built-in montages are written this way; a template with a `channels` list and a numeric `layout` is also accepted.
