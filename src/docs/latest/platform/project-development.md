@@ -45,7 +45,7 @@ When a project's `settings.py` is present, its values are merged onto the base s
 | `CELERY_BEAT_SCHEDULE`, `RECORDING_CONVERTERS`, `TEXT_HYGIENE_PATTERNS` | Project dict **merged** (project wins on key conflicts) |
 | Everything else | Project value **replaces** the base value |
 
-Precedence is `common < plugins < project < .env`: enabled plugins' settings are merged first, the project's on top of them, and an environment variable still wins over both.
+Precedence is `common < plugins < project`: enabled plugins' settings are merged first and the project's on top of them. A value a plugin or project assigns replaces the one `common` read from `.env`, except the list and dict settings the loader merges, such as `INSTALLED_APPS`; `.env` decides such a setting only where the plugin's or project's own settings module reads it from the environment.
 
 The project app (`projects.<name>`) is always added to `INSTALLED_APPS` automatically by the loader, regardless of whether `settings.py` exists.
 

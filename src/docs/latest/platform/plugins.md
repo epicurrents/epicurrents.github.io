@@ -100,7 +100,7 @@ This removes the plugin from both lists and rebuilds the frontend; restart the s
 
 ## What happens at startup
 
-1. **Settings merge.** Each enabled plugin's `settings.py` is merged, in `EPICURRENTS_PLUGINS` order, between the platform's base settings and the active project's. Precedence is `common < plugins < project < .env`, so a project always has the last word over a plugin it composes with, and an environment variable over both. The merge rules for lists, dicts and scalars are the project loader's; see [settings merge rules](docs/platform/project-development#settings-merge-rules).
+1. **Settings merge.** Each enabled plugin's `settings.py` is merged, in `EPICURRENTS_PLUGINS` order, between the platform's base settings and the active project's. Precedence is `common < plugins < project`, so a project always has the last word over a plugin it composes with. A value a plugin or project assigns replaces the one `common` read from `.env`, unless its own settings module reads it from the environment. The merge rules for lists, dicts and scalars are the project loader's; see [settings merge rules](docs/platform/project-development#settings-merge-rules).
 2. **URL mounting.** A plugin's `urls.py` mounts at `/plugin/<namespace>/api/v1/` and its `public_urls.py` at `/plugin/<namespace>/`. The namespace is the plugin's directory name unless its config overrides it.
 3. **Validation.** Before the first request, the platform checks that every plugin loaded as its own config class, that every declared dependency is a core app or another enabled plugin, and that no two plugins claim the same URL namespace. `manage.py check`, which runs before `runserver` and `migrate`, also verifies each plugin's platform version pin.
 
