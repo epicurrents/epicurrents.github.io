@@ -34,7 +34,7 @@ Every annotation (label or event) has the following properties:
 | `text` | `string` | Free-text comment or clinical note. |
 | `annotator` | `string` | Identifier of the person or system that created the annotation. |
 | `priority` | `number` | Display priority, `0` when not set. See [event classes and priorities](#event-classes-and-priorities). |
-| `codes` | `Record<string, string \| number>` | Coded classification values (e.g. `{ icd10: 'G40.9', snomed: '84757009' }`). |
+| `codes` | `Record<string, string \| number>` | Term codes keyed by vocabulary (e.g. `{ 'epicurrents.eeg': 'EEG_ACT_HV' }`). See [coded annotations](#coded-annotations). |
 | `locked` | `boolean` | When `true`, every property, `text` included, is protected against modification and the annotation cannot be removed. Once set to `true`, it cannot be unset. |
 | `visible` | `boolean` | Controls whether the annotation is displayed in the viewer. |
 
@@ -68,23 +68,32 @@ The EEG viewer offers four of them when an annotation is created — `event`, `a
 
 ## Coded annotations
 
-Any annotation can carry an arbitrary set of code values in its `codes` property — a plain object mapping a coding system name to a value:
+Any annotation can carry codes in its `codes` property: a plain object that maps a vocabulary's standard identifier to a term code from that vocabulary. An annotation carries at most one code per vocabulary.
 
 ```json
 {
-  "icd10":  "G40.9",
-  "snomed": "84757009",
-  "loinc":  "LP6786-4",
-  "custom": "SPIKE_R_TEMPORAL"
+  "epicurrents.eeg": "EEG_ACT_PHOTIC_10HZ",
+  "hed": "Intermittent-photic-stimulation"
 }
 ```
 
-Coded annotations have several advantages over free-text labels:
+The standard identifiers the viewer packages use are:
 
-- **Interoperability** — output can be consumed directly by external pipelines, databases, and statistical tools without additional parsing.
-- **Consistency** — standardised codes eliminate spelling variation and synonym ambiguity across annotators or sessions.
-- **De-identification** — this is perhaps the most significant advantage for research. EDF+ files often embed rich clinical narratives in their annotation channels (physician notes, patient names, medical history). The platform strips this text at ingest, but the clinical meaning can be preserved by converting text annotations to coded form first. A recording that originally contained `"Patient reports aura, history of JME"` can be exported as `{ icd10: "G40.3" }` — the key information is retained while all identifying free text is discarded.
-- **Multi-scheme support** — the same event can carry codes from multiple standards simultaneously, accommodating both clinical reporting requirements and research workflows.
+| Standard | Vocabulary |
+|---|---|
+| `epicurrents.biosignal` | The shared [coded events](#coded-events) of core, codes prefixed `BIO_`. |
+| `epicurrents.eeg` | The EEG module's activation procedures, codes prefixed `EEG_`. |
+| `epicurrents.psg` | The PSG module's sleep stages, arousals, respiratory events and limb movements, codes prefixed `PSG_`. |
+| `hed` | HED-SCORE, the code being the HED tag. |
+
+A file reader may also key a code by its own format, carrying the vendor's event code for a term it has no vocabulary entry for. External standards such as DICOM, IEEE 11073 or SNOMED CT are not keys of `codes`: a vocabulary term carries its equivalents in those standards as a crosswalk (`standardCodes`), which `getEventForCode(code, standard)` resolves back to the term.
+
+Codes have advantages over free-text labels:
+
+- **Interoperability** — a code means the same thing in every recording and every deployment, so output can be consumed by external pipelines and statistical tools without parsing label text, and the crosswalk carries it into the external standards.
+- **Consistency** — a term code eliminates spelling variation and synonym ambiguity across annotators, sessions and vendors.
+- **De-identification** — free text an annotator or a recording system typed can identify the patient, and a code cannot. A de-identified EDF export keeps of each annotation only its timing, structure and codes, and when the Epicurrents platform shares a recording with de-identification, the recipient receives each annotation's codes without the text. What is coded survives de-identification; what is only written as text does not.
+- **Multiple vocabularies** — the same annotation can carry a code from each vocabulary that describes it, such as an Epicurrents activation term and the HED-SCORE tag for the same procedure.
 
 ### Coded events
 
