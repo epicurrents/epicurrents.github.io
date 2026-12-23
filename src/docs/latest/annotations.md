@@ -103,7 +103,7 @@ The catalogue records what happened during the recording that the signal cannot 
 
 ## Locking
 
-Annotations support two levels of write protection, and a resource can also be held against additions for a while.
+Annotations support two levels of write protection, an [annotation set](#annotation-sets) can be locked on its own, and a resource can also be held against additions for a while.
 
 ### Annotation-level lock
 
@@ -113,7 +113,7 @@ This is used, for example, when loading a student's submitted annotations for re
 
 ### Resource-level lock
 
-Setting `resource.annotationsLocked = true` on a biosignal resource sets the resource flag only: no events or labels can be added or removed, but existing annotations that are not locked themselves can still be modified. `resource.lockAnnotations()` locks the entire annotation set: it locks every existing annotation individually and then sets the flag. Neither can be undone.
+Setting `resource.annotationsLocked = true` on a biosignal resource sets the resource flag only: no events or labels can be added or removed, but existing annotations that are not locked themselves can still be modified. `resource.lockAnnotations()` locks every existing annotation individually, in every [annotation set](#annotation-sets), and then sets the flag. Neither can be undone.
 
 This is the appropriate level for read-only reference sets — for example, a validated ground-truth annotation set loaded alongside a recording for comparison.
 
@@ -129,6 +129,40 @@ Setting `resource.annotationsHold` to a reason string holds the resource against
 | Resource flag set (`annotationsLocked`) | ✗ blocked | ✓ allowed | ✓ allowed | ✗ blocked |
 | Resource locked (`lockAnnotations()`) | ✗ blocked | ✗ blocked | ✗ blocked | ✗ blocked |
 | Resource held | ✗ blocked | ✓ allowed | ✓ allowed | ✗ blocked |
+
+## Annotation sets
+
+The events and labels of a biosignal recording are kept in annotation sets, each a reading of the recording that is shown, hidden and edited as a unit. Every recording has a default set, `'default'`, which holds the annotations of its file and those added to them. An application adds a set for each other annotator with `resource.addAnnotationSets()`:
+
+```ts
+resource.addAnnotationSets({
+    id: 'rater-a',
+    label: 'Rater A',
+    events: [{ class: 'event', codes: {}, duration: 12, label: 'Seizure', priority: 400, start: 146, value: null }],
+    locked: true,
+})
+```
+
+Each event and label of the set takes the set's `label` as its `annotator`. A set may be empty, which tells an annotator who marked nothing from one who did not read the recording. Adding a set under an `id` already in use replaces it and keeps its visibility. `addAnnotationSets()` returns `false` for a modality that has no event or label class.
+
+### The active set
+
+One set is active, the default one unless the application chooses another with `resource.setActiveAnnotationSet(id)`:
+
+- `resource.events` and `resource.labels` are those of the active set. Adding, removing, saving and exporting annotations concerns that set alone.
+- `resource.visibleEvents` and `resource.visibleLabels` are those of every visible set, which is what the interface draws and lists. An event of a named set that is not the active one is shown with the set's name, as `Rater A: Seizure`.
+
+An event added over an identical one of another set is kept, since it is another annotator's mark. An annotation of a set that is not active cannot be edited in the interface even when it is not locked; `resource.isAnnotationEditable(annotation)` tells whether one can.
+
+### Showing, locking and removing sets
+
+| Method | Effect |
+|---|---|
+| `setAnnotationSetVisible(id, visible)` | Shows or hides the set, as the `Annotations` submenu of the display menu does. The active set can be hidden, and is shown again when the user adds to it. |
+| `lockAnnotationSet(id)` | Locks the set and each of its annotations for good. While a locked set is the active one, `annotationsLocked` reads `true`. A set added without `locked: false` is locked from the start. |
+| `removeAnnotationSet(id)` | Removes the set. The default set cannot be removed, and becomes the active one if the removed set was. |
+
+A lock or a hold on the resource does not prevent adding, showing, hiding or activating a set. Every change to the sets is announced as a change of `annotationSets` with the source `'system'`, since none is an edit.
 
 ## Creating annotations
 
@@ -160,6 +194,6 @@ Annotations are not stored inside the EDF file. They are managed separately and 
 
 - **Platform backend** — the Epicurrents platform stores annotations through its annotations REST API. The viewer does not write the annotations edited in it to the server by itself; a project integration can persist them through that API.
 - **Dataset output (WebDAV)** — with the `annotations.saveToDataset` setting on (off by default), every change to the annotations writes `<resource name>_annotations.json` to the active dataset's output connector, such as a WebDAV source. An existing file is overwritten by default; the dataset's output conflict resolution can instead refuse the write, or rename or version the existing copy first.
-- **Export** — annotations can be exported manually as a JSON file from the annotations menu.
+- **Export** — annotations of the [active set](#annotation-sets) can be exported manually as a JSON file from the annotations menu.
 
 The exported file is a JSON object in one of two formats. The Epicurrents format carries `events` and `labels` as arrays of `serialize()` output in the shape of the properties table above, with `format: 'epicurrents'`, the active `montage` and the recording `startTime`. The MNE format follows the structure of an MNE `Annotations` object (`onset`, `duration`, `description`, `ch_names`, `orig_time`), with the event's display name as its description.

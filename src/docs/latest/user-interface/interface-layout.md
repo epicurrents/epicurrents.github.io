@@ -38,7 +38,9 @@ The edit menu contains controls for undoing and redoing actions if the currently
 
 ### Display menu
 
-The display menu's `Components` section shows or hides the `Controls`, `Navigator` and `Footer` components. In the biosignal view it also has a `Biosignal` section with a `Trends` submenu and an `Invert signal polarity` toggle.
+The display menu's `Components` section shows or hides the `Controls`, `Navigator` and `Footer` components. In the biosignal view it also has a `Biosignal` section with an `Annotations` submenu, a `Trends` submenu and an `Invert signal polarity` toggle.
+
+The `Annotations` submenu lists the [annotation sets](docs/annotations#annotation-sets) of the open recording, such as the readings of several raters, each with its number of events. `Recording annotations` is the set holding the annotations of the file and those added to them. Selecting a set hides or shows it, and the choice carries to the other recordings of the dataset until the page is reloaded. When more than one set can be edited, an `Edit` item for each chooses the one that new annotations go to. The submenu is disabled when the recording has no other sets.
 
 ### Settings menu
 
