@@ -48,7 +48,7 @@ User preferences can be opened via the settings menu.
 
 ### Help menu
 
-The help menu gives access to the in-app `Instructions` and the external `Online manual`.
+The help menu gives access to the in-app `Instructions` and the external `Online manual`. The instructions are a short guide to the controls, mouse actions and keyboard shortcuts, with a general tab and a tab for each active study module that has instructions of its own.
 
 ### The three-dot menu
 
